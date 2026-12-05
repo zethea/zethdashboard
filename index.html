@@ -250,4 +250,45 @@ ref.onSnapshot(s=>{if(s.metadata.hasPendingWrites||dirty)return;const d=s.exists
 if(d&&d.pages&&d.pages.length){S=d;if(!S.pages.find(p=>p.id===cur))cur=S.pages[0].id;applyTheme();render()}
 if(!s.metadata.fromCache){loaded=true;clearTimeout(tm);say("");if(!s.exists)ref.set(clone(S)).catch(()=>{})}},()=>say("Couldn’t load your saved data"))
 }catch(e){loaded=true}})();
-</script></body></html>
+</script><script>
+window.ZD={
+  apiKey:"AIzaSyDAp87ZBhZj7qSlgfS2KtwVce8NdaQkeZE",
+  authDomain:"zethea-e098e.firebaseapp.com",
+  projectId:"zethea-e098e",
+  appId:"1:369730982983:web:981d347b754db7c958cd62"
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(async()=>{
+const C=window.ZD||{};let auth=null,fs=null,me=null,busy=false;
+const f0=$("#lf"),lf=f0.cloneNode(true);f0.replaceWith(lf);
+const lu=$("#lu"),lp=$("#lp"),le=$("#le");lu.type="email";lu.placeholder="EMAIL";lu.setAttribute("autocomplete","email");
+const msg=t=>{le.textContent=t};
+const lockUp=()=>{document.body.classList.add("locked");document.body.classList.remove("open");$("#lock").hidden=false};
+const ref2=()=>fs.collection("workspaces").doc(me);
+const push=async()=>{try{await ref2().set({json:JSON.stringify(S),updated:Date.now()});return null}catch(e){return e}};
+async function pull(first){if(busy)return;busy=true;try{let snap;try{snap=await ref2().get()}catch(e){say("Couldn’t load saved data");return}
+let d=null;try{d=snap.exists?JSON.parse(snap.data().json):null}catch(e){}
+if(d&&d.pages&&d.pages.length){const a=document.activeElement;if(!first&&(dirty||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||JSON.stringify(d)===JSON.stringify(S)))return;S=d;if(!S.pages.find(p=>p.id===cur))cur=S.pages[0].id;applyTheme();render()}
+else if(first){const e=await push();if(e)say("Couldn’t save to your account")}
+loaded=true}finally{busy=false}}
+async function enter(user){me=user.uid;loaded=false;await pull(true);loaded=true;document.body.classList.remove("locked");$("#lock").hidden=true;say("")}
+window.save=function(){dirty=true;say("Saving…");clearTimeout(tt);tt=setTimeout(async()=>{try{localStorage.setItem("lifehub",JSON.stringify(S))}catch(e){}
+if(fs&&me&&loaded){const e=await push();if(e)say("Couldn’t save, check your connection");else{dirty=false;say("Saved")}}else{dirty=false;say("Saved on this device")}},600)};
+lf.addEventListener("submit",async e=>{e.preventDefault();if(!auth)return msg("Setup needed: add config.js");msg("…");
+try{const c=await auth.signInWithEmailAndPassword(lu.value.trim(),lp.value);msg("");await enter(c.user)}catch(x){msg("Wrong email or password");lp.value=""}});
+$("#lo").onclick=async()=>{try{await auth.signOut()}catch(e){}me=null;loaded=false;try{localStorage.removeItem("lifehub")}catch(e){}lockUp();lu.value="";lp.value="";msg("")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fs&&me)pull(false)});
+setInterval(()=>{if(!document.hidden&&fs&&me)pull(false)},30000);
+try{sessionStorage.removeItem("lhu")}catch(e){}
+lockUp();
+if(!C.projectId)msg("Setup needed: add config.js");
+else if(!window.firebase)msg("Couldn’t load the sign-in service");
+else{firebase.initializeApp(C);auth=firebase.auth();fs=firebase.firestore();
+const u=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});if(u)await enter(u)}
+})();
+</script>
+</body></html>
