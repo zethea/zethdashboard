@@ -29,12 +29,12 @@ button,input,textarea{font:inherit;color:inherit}
 .kc{min-width:150px;flex:1;background:var(--panel);border-radius:8px;padding:8px;min-height:80px}
 .kh{font-size:13px;color:var(--mute);margin-bottom:6px}
 .kcard{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;cursor:grab}
-body.home #main{background:#19231A;color:#EAE4CE}
-.dash{--sg:#8D9B78;--cr:#EAE4CE;--tc:#B86B4B;font-family:"Times New Roman",Times,serif;max-width:1000px}
+body.home #main{background:var(--hbg,#19231A);color:var(--dtx,#EAE4CE)}
+.dash{--sg:#8D9B78;--cr:#EAE4CE;--tc:#B86B4B;font-family:"Times New Roman",Times,serif;max-width:none}
 .dash input,.dash select,.dash button{font-family:inherit}
 .hero{height:210px;background-size:cover;background-position:center}
 .tt{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0}
-.ti{flex:1;min-width:0;background:none;border:0;outline:0;color:#EAE4CE;font-size:42px;font-weight:500;letter-spacing:.04em}
+.ti{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--dtx,#EAE4CE);font-size:42px;font-weight:500;letter-spacing:.04em}
 .qt2{width:min(340px,100%);box-sizing:border-box;background:#EAE4CE;color:#2b3a2a;border:0;border-radius:6px;padding:10px 14px;font-size:19px;font-style:italic;outline:0}
 .sec{background:#8D9B78;color:#1d2a1d;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:10px}
 .sec button{background:none;border:0;font-size:22px;cursor:pointer;color:#1d2a1d;padding:0 4px}
@@ -47,8 +47,8 @@ body.home #main{background:#19231A;color:#EAE4CE}
 .cvb{font-size:12px;cursor:pointer;color:#9aa88a}
 .ev{border:1px solid #5d7060;border-radius:10px;padding:10px 14px}
 .er,.gr{display:flex;align-items:center;gap:8px;padding:3px 0}
-.ed{background:none;border:0;color:#EAE4CE;color-scheme:dark;font-size:16px;width:122px}
-.et,.gt{flex:1;min-width:0;background:none;border:0;outline:0;color:#EAE4CE;font-size:19px}
+.ed{background:none;border:0;color:var(--dtx,#EAE4CE);color-scheme:dark;font-size:16px;width:122px}
+.et,.gt{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--dtx,#EAE4CE);font-size:19px}
 .mu{opacity:.6;padding:6px 0}
 .cardc{background:#EAE4CE;color:#2b3a2a;border-radius:18px;padding:16px;font-size:19px}
 .wk{display:flex;gap:14px;justify-content:center;margin-bottom:10px;text-align:center;font-size:15px}
@@ -59,9 +59,9 @@ body.home #main{background:#19231A;color:#EAE4CE}
 .hr{display:grid;grid-template-columns:1fr repeat(7,24px) auto;align-items:center;gap:4px;padding:3px 0}
 .hl{text-align:center;font-size:14px;opacity:.7}
 .spw{background:#10190f;border-radius:12px;padding:10px;margin-top:12px}
-.spw .li{background:#19231A;color:#EAE4CE;border:1px solid #33433a}
+.spw .li{background:#19231A;color:var(--dtx,#EAE4CE);border:1px solid #33433a}
 .lks{display:flex;flex-direction:column;gap:4px}
-.lk{background:none;border:0;color:#EAE4CE;font-size:21px;text-align:left;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#5d7060}
+.lk{background:none;border:0;color:var(--dtx,#EAE4CE);font-size:21px;text-align:left;padding:6px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#5d7060}
 .x{background:none;border:0;color:#B86B4B;font-size:18px;cursor:pointer}
 body:not(.edit) .hd{display:none!important}
 body.edit .hd{display:inline-block}body.edit .row.hd{display:flex}
@@ -76,7 +76,7 @@ body:not(.home) .edt{display:none}
 .cd b{font-weight:400}
 .ch{background:#8D9B78;color:#1d2a1d;border-radius:3px;font-size:8pt;padding:0 3px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.cd{min-height:48px}}
-.hero{position:relative}.herob{position:absolute;right:10px;bottom:10px;background:rgba(25,35,26,.75);color:#EAE4CE;padding:6px 10px;border-radius:6px;font-size:10pt;cursor:pointer;border:0}.herob.rst{right:130px}
+.hero{position:relative}.herob{position:absolute;right:10px;bottom:10px;background:rgba(25,35,26,.75);color:var(--dtx,#EAE4CE);padding:6px 10px;border-radius:6px;font-size:10pt;cursor:pointer;border:0}.herob.rst{right:130px}
 .blocks{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:26px}
 .bl{min-width:0}.bl.full{grid-column:1/-1}
 @media(max-width:700px){.blocks{grid-template-columns:1fr}}
@@ -111,7 +111,7 @@ body{font-size:10pt}.btn{font-size:10pt}.bc .h{font-size:13pt}
 #main{flex:1;overflow:auto;padding:0 20px 90px;min-width:0}
 .top{display:flex;align-items:center;gap:10px;height:44px;color:var(--mute);font-size:13px}
 #mb{display:none}
-.wrap{max-width:760px;margin:0 auto}
+.wrap{max-width:960px;margin:0 auto}
 .head{display:flex;align-items:center;gap:8px;margin-top:8px}
 .ico{font-size:34px;background:none;border:0;cursor:pointer;padding:0}
 .ttl{flex:1;min-width:0;border:0;outline:0;background:none;font-size:32px;font-weight:700}
@@ -157,7 +157,7 @@ body.open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
 #mb{display:inline-block}
 .ttl{font-size:26px}
 .ctl{opacity:.6}}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Italiana&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></head>
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Italiana&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Zethea"></head>
 <body class="locked">
 <div id="lock"><div class="stage"><form id="lf"><div class="wl">WELCOME</div><div class="zt">Zethea</div><input id="lu" placeholder="USERNAME" autocomplete="username" autocapitalize="none"><input id="lp" type="password" placeholder="PASSWORD" autocomplete="current-password"><button type="submit">UNLOCK</button><div class="err" id="le"></div></form></div></div>
 <aside id="side">
@@ -517,5 +517,35 @@ h("button",{class:"btn",onclick:e=>{const t=e.target;if(armed){b.strokes=[];redr
 tools();wrap.append(bar,cv);
 requestAnimationFrame(size);if(window.ResizeObserver)new ResizeObserver(()=>size()).observe(wrap);
 return wrap}
+</script>
+<script>
+(()=>{
+const st=document.createElement("style");st.textContent="body.cbg{background:transparent}body.cbg #main{background:transparent!important}body.home .top .btn{background:transparent;color:#9aa88a;border-color:#33433a}.dash .btn{background:transparent;color:var(--dtx,#EAE4CE);border-color:#5d7060}.edt2{position:fixed;right:104px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:none;border:0;color:#9aa88a;font-size:12px;opacity:.5;cursor:pointer;z-index:4}body.locked .edt2{display:none}.bgs{margin-top:8px}";document.head.append(st);
+const BGS=[["Forest","#19231A","l"],["Pine","linear-gradient(160deg,#19231A,#314532)","l"],["Night","#14161c","l"],["Plum","linear-gradient(160deg,#2a1a2e,#4a2a3f)","l"],["Ocean","linear-gradient(160deg,#10222e,#1f4a55)","l"],["Parchment","#EAE4CE","d"],["Sage","#8D9B78","d"],["Rose","linear-gradient(160deg,#f3dcd6,#e6c3b8)","d"]];
+const T=()=>S.theme=S.theme||{};
+const lum=x=>{const n=parseInt(x.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+function syncHtml(){const r=document.documentElement;if(S.theme&&S.theme.bg&&S.theme.bg.v)return;r.style.background=document.body.classList.contains("home")?"#19231A":""}
+function applyBg(){const b=(S.theme||{}).bg,r=document.documentElement;
+if(!b||!b.v){r.style.removeProperty("--dtx");r.style.removeProperty("--hbg");document.body.classList.remove("cbg");syncHtml();return}
+const ov=b.tx==="dark"?"rgba(255,255,255,.4)":"rgba(0,0,0,.35)";
+r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(b.v)+") center/cover no-repeat #19231A":b.v;
+r.style.setProperty("--dtx",b.tx==="dark"?"#2b2a28":"#EAE4CE");r.style.setProperty("--hbg","transparent");
+r.dataset.theme=b.tx==="dark"?"light":"dark";document.body.classList.add("cbg")}
+const setBg=(v,tx,ty)=>{T().bg={t:ty||"c",v,tx};save();applyBg();render()};
+async function upBg(e){const f=e.target.files[0];if(!f)return;say("Saving background…");let v=null;
+try{if(typeof A!=="undefined"&&A){try{v="/_blob/"+(await A.upload(f)).id}catch(x){}}if(!v)v=await shrink(f,1280,.6);const o=T().bg;setBg(v,o&&o.tx||"light","img")}catch(x){say("Couldn’t use that picture")}}
+function bgUI(){const e=$("#set");if(!e)return;const b=T().bg;
+e.append(h("div",{class:"bgs"},"Background",
+h("div",{class:"row"},BGS.map(([n,v,tx])=>h("button",{class:"sw"+(b&&b.v===v?" on":""),title:n,style:"background:"+v,onclick:()=>setBg(v,tx==="l"?"light":"dark")}))),
+h("div",{class:"row"},h("input",{type:"color",value:"#19231a",onchange:ev=>{const v=ev.target.value;setBg(v,lum(v)>.55?"dark":"light")}}),h("label",{class:"btn"},"🖼 Photo",h("input",{type:"file",accept:"image/*",hidden:true,onchange:upBg}))),
+h("div",{class:"row"},btn("Light text",()=>{if(T().bg){T().bg.tx="light";save();applyBg();render()}}),btn("Dark text",()=>{if(T().bg){T().bg.tx="dark";save();applyBg();render()}}),btn("Reset",()=>{delete T().bg;save();applyBg();render()}))))}
+const _rs=renderSet;renderSet=function(){_rs();bgUI()};
+const _at=applyTheme;applyTheme=function(){_at();applyBg()};
+const _r2=render;render=function(){_r2();syncHtml()};
+const fsb=h("button",{class:"btn",onclick:()=>{const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return say("For full screen: Safari, Share, Add to Home Screen");Promise.resolve().then(()=>f.call(e)).catch(()=>say("For full screen: Safari, Share, Add to Home Screen"))}},"⛶ Full screen");
+$("#lo").before(fsb);
+document.body.append(h("button",{class:"edt2",onclick:()=>{document.body.classList.add("open");const s=$("#set");if(s)s.hidden=false}},"🎨 Background"));
+applyTheme();render();
+})();
 </script>
 </body></html>
