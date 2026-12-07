@@ -620,7 +620,7 @@ const FNT={serif:'"Times New Roman",Times,serif',sans:'system-ui,-apple-system,"
 const COLS=[["Default",""],["Terracotta","#B86B4B"],["Red","#e0533d"],["Orange","#d98a2b"],["Green","#2f9e6b"],["Blue","#2f6fed"],["Purple","#a259e6"],["Pink","#d6427f"],["Gray","#8a867f"]];
 const FNL=[["Default",""],["Serif","serif"],["Sans","sans"],["Mono","mono"],["Handwriting","hand"]];
 const TXT=["text","h","todo","bullet","num","toggle","quote","callout"];
-const SLASH=[["Text","📝","t","text"],["Heading","🔠","t","h"],["To-do list","☑️","t","todo"],["Bulleted list","•","t","bullet"],["Numbered list","1.","t","num"],["Toggle list","▶","t","toggle"],["Page","📄","t","page"],["Link to page","🔗","m","pages"],["Divider","➖","t","divider"],["Quote","❝","t","quote"],["Callout","💡","t","callout"],["Photo","📷","t","image"],["Video","🎬","t","video"],["Link or embed","🔗","t","embed"],["HTML file","🌐","t","html"],["Table, board, chart","▦","t","table"],["Handwriting","✍️","t","draw"],["Text color","🎨","m","color"],["Font","✏️","m","font"]].map(([l,i,k,v])=>({l,i,k,v}));
+const SLASH=[["Text","📝","t","text"],["Heading","🔠","t","h"],["To-do list","☑️","t","todo"],["Bulleted list","•","t","bullet"],["Numbered list","1.","t","num"],["Toggle list","▶","t","toggle"],["Page","📄","t","page"],["Link to page","🔗","m","pages"],["Divider","➖","t","divider"],["Quote","❝","t","quote"],["Callout","💡","t","callout"],["Photo","📷","t","image"],["Video","🎬","t","video"],["Link or embed","🔗","t","embed"],["HTML page","🌐","t","html"],["Table, board, chart","▦","t","table"],["Handwriting","✍️","t","draw"],["Text color","🎨","m","color"],["Font","✏️","m","font"]].map(([l,i,k,v])=>({l,i,k,v}));
 const st=b=>(b.color?"color:"+b.color+";":"")+(b.font?"font-family:"+FNT[b.font]+";":"");
 let fq=null,selB=null,MN=null,BM=null,tsn=null;
 const pgOf=()=>S.pages.find(p=>p.id===cur);
@@ -713,7 +713,7 @@ else if(ty==="text")c=ta("Type / for blocks");
 else if(ty==="divider")c=h("hr",{class:"dv"});
 else if(ty==="page"){const q=S.pages.find(x=>x.id===b.pid);c=h("div",{class:"pcard",onclick:()=>{if(q){cur=q.id;render()}}},q?(q.icon||"📄")+" "+(q.title||"Untitled"):"Page not found")}
 else if(ty==="image")c=b.aid?h("img",{class:"med",src:cvUrl(b.aid),alt:""}):upl(b,"image/*","📷 Add photo");
-else if(ty==="html")c=htmlBlock(p,b);else if(ty==="embed")c=embedBlock(b);else if(ty==="table")c=tbl(b);else if(ty==="draw")c=drawBlock(b);else c=body(b);
+else if(ty==="html")c=htmlBlock(p,b);else if(ty==="embed")c=embedBlock(b);else if(ty==="html")c=htmlBlock(b);else if(ty==="table")c=tbl(b);else if(ty==="draw")c=drawBlock(b);else c=body(b);
 return c}
 function confirmDel(p){const mod=h("div",{class:"imp"},h("div",{class:"ipc"},h("div",{},"Delete “"+(p.title||"Untitled")+"”? This also deletes its sub-pages."),h("div",{class:"row"},h("button",{class:"btn dng",onclick:()=>{mod.remove();delPage(p)}},"Delete"),h("button",{class:"btn",onclick:()=>mod.remove()},"Cancel"))));document.body.append(mod)}
 renderNote=function(){document.body.classList.remove("home");const m=$("#page");m.className="wrap";m.textContent="";
@@ -777,6 +777,22 @@ else if(info.tag==="audio")pl=h("audio",{src:b.url,controls:true,style:"width:10
 else if(info.tag==="img")pl=h("img",{src:b.url,class:"med",alt:""});
 else pl=h("div",{class:"emb",style:info.r?"padding-top:"+info.r+"%":"height:"+info.h+"px"},h("iframe",{src:info.src,allow:"accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen",allowfullscreen:true,loading:"lazy",referrerpolicy:"strict-origin-when-cross-origin"}));
 return h("div",{},bar,pl,info.kind==="Website"?h("div",{class:"mu"},"Some sites don’t allow embedding. Use Link or Open if it stays blank."):null)}
+/* === HTML page block (added) === */
+function htmlBlock(b){
+const ED=htmlBlock.ed=htmlBlock.ed||{};
+const setCode=t=>{if(!t.trim())return say("Add some HTML first");b.code=t;delete ED[b.id];save();render()};
+if(!b.code||ED[b.id]){
+const ta=h("textarea",{class:"li",placeholder:"Paste your HTML page code here",style:"width:100%;min-height:140px;font-family:monospace;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:8px;box-sizing:border-box;overflow:auto;background:var(--panel);color:var(--ink)"});
+ta.value=b.code||"";
+const file=h("input",{type:"file",accept:".html,.htm,text/html",style:"display:none"});
+file.addEventListener("change",()=>{const f=file.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setCode(String(r.result));r.readAsText(f)});
+return h("div",{},h("div",{class:"mu"},"Paste HTML code or upload an .html file. Only use code you trust."),ta,h("div",{class:"ebar",style:"margin-top:6px"},h("button",{class:"btn",onclick:()=>setCode(ta.value)},"Save"),h("button",{class:"btn",onclick:()=>file.click()},"📁 Upload .html"),b.code?h("button",{class:"btn",onclick:()=>{delete ED[b.id];render()}},"Cancel"):null),file)}
+const fr=h("iframe",{sandbox:"allow-scripts allow-same-origin allow-forms allow-modals allow-popups",style:"width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block"});
+fr.srcdoc=b.code;
+fr.addEventListener("load",()=>{try{const d=fr.contentDocument.documentElement;const f=()=>{const n=Math.min(6000,Math.max(300,d.scrollHeight));if(Math.abs(n-fr.offsetHeight)>3)fr.style.height=n+"px"};f();new ResizeObserver(f).observe(d)}catch(e){}});
+const openFull=()=>{const u=URL.createObjectURL(new Blob([b.code],{type:"text/html"}));window.open(u,"_blank")};
+return h("div",{},h("div",{class:"ebar"},h("button",{class:"btn",onclick:()=>{ED[b.id]=true;render()}},"✏️ Edit code"),h("button",{class:"btn",onclick:openFull},"Open full page")),!EMB_OK?h("div",{class:"mu"},"HTML pages run on your GitHub site. This preview may stay blank."):null,fr)}
+/* === end HTML page block === */
 (()=>{
 const css=document.createElement("style");css.textContent=".emb{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000}.emb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.ebar{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}.ebar .btn.on{border-color:var(--acc);color:var(--acc)}.lcard{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--panel)}.lcard .lt{display:flex;flex-direction:column;min-width:0}.lcard .lt .mu{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav{width:20px;height:20px;border-radius:4px;flex:none}#bc{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap}.bcs{background:none;border:0;color:inherit;cursor:pointer;padding:2px 6px;border-radius:6px;font-size:10pt}.bcs:hover{background:rgba(127,127,127,.18)}.bcs.cur{color:var(--ink);font-weight:600}body.home .bcs.cur{color:var(--dtx,#EAE4CE)}.bcs.pil{border:1px solid var(--acc)}.sepc{opacity:.5}.top{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}body.home .top{background:rgba(25,35,26,.88)}body.cbg.home .top{background:rgba(0,0,0,.25)}.bcs.pil::before{content:'PILLAR · ';font-size:7.5pt;letter-spacing:.06em;opacity:.7}.psel{font-size:10pt;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px}";document.head.append(css);
 window.crumbs=()=>h("span");
@@ -815,21 +831,25 @@ render();
 })();
 </script>
 <script>
+const HED={};
+const HAUTO='<script>(function(){function p(){try{parent.postMessage({zh:document.documentElement.scrollHeight},"*")}catch(e){}}addEventListener("load",p);try{new ResizeObserver(p).observe(document.documentElement)}catch(e){}setInterval(p,1500)})()<\/script>';
+window.addEventListener("message",e=>{if(!e.data||typeof e.data.zh!=="number")return;document.querySelectorAll("iframe.hf[data-auto]").forEach(f=>{if(f.contentWindow===e.source)f.style.height=Math.min(6000,Math.max(300,e.data.zh))+"px"})});
 function openHtmlTab(b){const w='<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+((b.fname||"Page").replace(/[<&]/g,""))+'</title><body style="margin:0"><iframe sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="'+b.html.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"></iframe>';window.open(URL.createObjectURL(new Blob([w],{type:"text/html"})),"_blank")}
 function htmlFrame(b,full){if(!EMB_OK)return h("div",{class:"mu"},"HTML pages show inside the page on your GitHub site. Here, use Open in new tab.");
-const f=h("iframe",{class:"hf"+(full?" full":""),sandbox:"allow-scripts allow-forms allow-popups allow-modals allow-downloads",srcdoc:b.html});if(!full)f.style.height=(b.fh||420)+"px";return f}
-function setHtml(b,txt,name){if(!txt||!txt.trim())return say("That file is empty");if(txt.length>700000)return say("That file is too big (limit about 700 KB)");
+const auto=!full&&!b.fh,f=h("iframe",{class:"hf"+(full?" full":""),sandbox:"allow-scripts allow-forms allow-popups allow-modals allow-downloads",srcdoc:b.html+(auto?HAUTO:"")});
+if(!full){f.style.height=(b.fh||420)+"px";if(auto)f.setAttribute("data-auto","1")}return f}
+function setHtml(b,txt,name){if(!txt||!txt.trim())return say("Add some HTML first");if(txt.length>700000)return say("That is too big (limit about 700 KB)");
 const old=b.html;b.html=txt;b.fname=name||b.fname||"";if(JSON.stringify(S).length>900000){b.html=old;return say("Your dashboard is almost full. Remove something first.")}
-save();render()}
+delete HED[b.id];save();render()}
 function readHtml(b,f){if(!f)return;f.text().then(t=>setHtml(b,t,f.name)).catch(()=>say("Couldn’t read that file"))}
 const htmlPick=(b,l)=>h("label",{class:"btn"},l,h("input",{type:"file",accept:".html,.htm,text/html",hidden:true,onchange:e=>readHtml(b,e.target.files[0])}));
-function htmlBlock(p,b){
-if(!b.html){const ta=h("textarea",{rows:4,class:"li",placeholder:"…or paste HTML code here",style:"width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font-size:16px"});
-return h("div",{},h("div",{class:"row"},htmlPick(b,"🌐 Upload an HTML file")),ta,h("div",{class:"row",style:"margin-top:6px"},h("button",{class:"btn",onclick:()=>setHtml(b,ta.value,"pasted.html")},"Use this HTML")))}
+function htmlBlock(p,b){if(b.code&&!b.html){b.html=b.code;delete b.code;b.mode=b.mode||"block"}
+if(!b.html||HED[b.id]){const ta=h("textarea",{rows:6,placeholder:"Paste your HTML code here",style:"width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);font-size:16px;font-family:ui-monospace,Menlo,monospace"});ta.value=b.html||"";
+return h("div",{},h("div",{class:"mu"},"Upload an .html file or paste its code. Only use code you trust."),h("div",{class:"row",style:"margin:6px 0"},htmlPick(b,"🌐 Upload an HTML file")),ta,h("div",{class:"row",style:"margin-top:6px"},h("button",{class:"btn",onclick:()=>setHtml(b,ta.value,b.fname||"pasted.html")},"Save"),b.html?h("button",{class:"btn",onclick:()=>{delete HED[b.id];render()}},"Cancel"):null))}
 const set=m=>{b.mode=m;b.whole=m==="page";save();render()};
 const bar=h("div",{class:"ebar"},h("button",{class:"btn"+(b.mode==="block"?" on":""),onclick:()=>set("block")},"▢ As a block"),h("button",{class:"btn"+(b.mode==="page"?" on":""),onclick:()=>set("page")},"⛶ As a whole page"));
 if(!b.mode)return h("div",{},h("div",{class:"mu"},(b.fname||"HTML file")+" added. How should it appear?"),bar);
-bar.append(h("button",{class:"btn",onclick:()=>{b.fh=Math.max(200,(b.fh||420)-120);save();render()}},"−"),h("button",{class:"btn",onclick:()=>{b.fh=Math.min(1400,(b.fh||420)+120);save();render()}},"+"),h("button",{class:"btn",onclick:()=>openHtmlTab(b)},"Open in new tab"),htmlPick(b,"Replace"));
+bar.append(h("button",{class:"btn",onclick:()=>{b.fh=Math.max(200,(b.fh||420)-120);save();render()}},"−"),h("button",{class:"btn",onclick:()=>{b.fh=Math.min(1400,(b.fh||420)+120);save();render()}},"+"),b.fh?h("button",{class:"btn",onclick:()=>{delete b.fh;save();render()}},"Auto height"):null,h("button",{class:"btn",onclick:()=>{HED[b.id]=1;render()}},"Edit code"),h("button",{class:"btn",onclick:()=>openHtmlTab(b)},"Open in new tab"),htmlPick(b,"Replace"));
 return h("div",{},bar,htmlFrame(b,false))}
 function renderWhole(p,b){document.body.classList.remove("home");const m=$("#page");m.className="wrap full";m.textContent="";
 const fr=htmlFrame(b,true);
@@ -842,7 +862,7 @@ fr,
 h("div",{class:"pdel"},h("button",{class:"btn dng",onclick:()=>{const mod=h("div",{class:"imp"},h("div",{class:"ipc"},h("div",{},"Delete “"+(p.title||"Untitled")+"”? This also deletes its sub-pages."),h("div",{class:"row"},h("button",{class:"btn dng",onclick:()=>{mod.remove();delPage(p)}},"Delete"),h("button",{class:"btn",onclick:()=>mod.remove()},"Cancel"))));document.body.append(mod)}},"Delete this page")))}
 (()=>{
 const css=document.createElement("style");css.textContent=".wrap.full{max-width:none}.hbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.ttl2{flex:1;min-width:140px;border:0;outline:0;background:none;font-size:18pt;font-weight:700;color:inherit}.hf{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}.hf.full{height:calc(100vh - 150px);height:calc(100dvh - 150px)}body:not(.home) .edt{display:inline-block!important}";document.head.append(css);
-const _rn=renderNote;renderNote=function(){const p=S.pages.find(x=>x.id===cur),b=p&&p.blocks.find(x=>x.type==="html"&&x.whole&&x.html);if(b)renderWhole(p,b);else _rn()};
+const _rn=renderNote;renderNote=function(){const p=S.pages.find(x=>x.id===cur),b=p&&p.blocks.find(x=>x.type==="html"&&x.whole&&(x.html||x.code));if(b){if(!b.html){b.html=b.code;delete b.code}renderWhole(p,b)}else _rn()};
 const eb=document.querySelector(".edt");if(eb)eb.addEventListener("click",()=>{if(cur!=="__home"){document.body.classList.add("open");const s=$("#set");if(s)s.hidden=false}});
 const ib=h("label",{class:"btn"},"🌐 HTML file as a page",h("input",{type:"file",accept:".html,.htm,text/html",hidden:true,onchange:e=>{const f=e.target.files[0];e.target.value="";if(!f)return;f.text().then(t=>{if(!t.trim())return say("That file is empty");if(t.length>700000)return say("That file is too big (limit about 700 KB)");
 const m=t.match(/<title[^>]*>([^<]*)<\/title>/i),name=(m&&m[1].trim())||f.name.replace(/\.html?$/i,"")||"HTML page",pg=mkPage(name,"🌐");
