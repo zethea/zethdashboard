@@ -235,7 +235,7 @@ goals:()=>h("div",{},sec("Goals Tracker",()=>{d.goals.push({id:uid(),text:"New g
 habits:()=>h("div",{},sec("Habit Tracker",()=>{d.habits.push({id:uid(),name:"New habit",days:[0,0,0,0,0,0,0]});save();render()}),h("div",{class:"ev"},h("div",{class:"hr"},h("span",{}),h("span",{}),days.map(c=>h("span",{class:"hl"},c)),h("span",{})),d.habits.map((b,i)=>drag(h("div",{class:"hr"},gp(),tx(b,"name","gt"),dots(b.days),xb("habits",b)),d.habits,i,"habits")))),
 calendar:()=>{const y=calD.getFullYear(),mo=calD.getMonth(),off=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),today=new Date().toISOString().slice(0,10);let ni=null;
 const cells=[];for(let i=0;i<off;i++)cells.push(h("div",{class:"cd e"}));
-for(let n=1;n<=dim;n++){const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(n).padStart(2,"0"),es=d.events.filter(e=>e.date===ds);cells.push(h("div",{class:"cd"+(ds===today?" td":"")+(ds===calSel?" sel":""),onclick:()=>{calSel=ds;render()}},h("b",{},n),es.slice(0,2).map(e=>h("div",{class:"ch"},e.text||"•")),es.length>2?h("div",{class:"ch"},"+"+(es.length-2)):null))}
+for(let n=1;n<=dim;n++){const ds=y+"-"+String(mo+1).padStart(2,"0")+"-"+String(n).padStart(2,"0"),es=d.events.filter(e=>e.date===ds);cells.push(h("div",{class:"cd"+(ds===today?" td":"")+(ds===calSel?" sel":""),"data-date":ds,onclick:()=>{calSel=ds;render()}},h("b",{},n),es.slice(0,2).map(e=>h("div",{class:"ch","data-ev":e.id},e.text||"•")),es.length>2?h("div",{class:"ch"},"+"+(es.length-2)):null))}
 const add=()=>{const v=ni.value.trim();if(!v)return;d.events.push({id:uid(),date:calSel,text:v});sortEv();save();render()};
 const sel=d.events.filter(e=>e.date===calSel);
 ni=h("input",{class:"et",placeholder:"Add an event…",onkeydown:ev=>{if(ev.key==="Enter")add()}});
@@ -930,5 +930,57 @@ else rows.splice(pos==="t"?ri:ri+1,0,[s]);
 d.rows=rows;save();render()}
 function ptrBlock(sc,k,ed){if(!ed)return;sc.style.cursor="grab";ptrDrag(sc,k,".bl","data-k",moveSection,e=>!!e.target.closest("button"))}
 (()=>{const c=document.createElement("style");c.textContent=".ghost{position:fixed;z-index:99;pointer-events:none;background:var(--acc);color:#fff;padding:4px 10px;border-radius:8px;font-size:10pt;opacity:.9}.blocks{display:flex!important;flex-direction:column;gap:26px;margin-top:26px}.brow2{display:flex;gap:26px;align-items:flex-start}.brow2>.bl{flex:1;min-width:0}@media(max-width:700px){.brow2{flex-direction:column;gap:26px}.brow2>.bl{width:100%}}.bl.dl{box-shadow:-3px 0 0 var(--acc)}.bl.dr{box-shadow:3px 0 0 var(--acc)}.bl.dt{box-shadow:0 -3px 0 var(--acc)}.bl.db{box-shadow:0 3px 0 var(--acc)}";document.head.append(c)})();
+</script>
+<script>
+function calDrag(ch){const id=ch.getAttribute("data-ev");ch.style.touchAction="none";
+ch.addEventListener("pointerdown",e=>{if(e.button>0)return;const sx=e.clientX,sy=e.clientY;let on=false,gh=null,tg=null;
+try{ch.setPointerCapture(e.pointerId)}catch(x){}
+const clr=()=>document.querySelectorAll(".cd.over").forEach(x=>x.classList.remove("over"));
+const mv=ev=>{if(!on){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<8)return;on=true;gh=document.createElement("div");gh.className="ghost";gh.textContent=ch.textContent;document.body.append(gh)}
+gh.style.left=(ev.clientX+10)+"px";gh.style.top=(ev.clientY+10)+"px";clr();tg=null;
+const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&el.closest(".cd[data-date]");if(c){tg=c;c.classList.add("over")}ev.preventDefault()};
+const up=ev=>{ch.removeEventListener("pointermove",mv);ch.removeEventListener("pointerup",up);ch.removeEventListener("pointercancel",up);clr();if(gh)gh.remove();
+if(!on)return;const sw=c=>{c.stopImmediatePropagation();c.preventDefault()};ch.addEventListener("click",sw,true);setTimeout(()=>ch.removeEventListener("click",sw,true),400);
+if(tg&&ev.type==="pointerup"){const d=tg.getAttribute("data-date"),evn=S.dash.events.find(x=>x.id===id);if(evn&&evn.date!==d){evn.date=d;S.dash.events.sort((a,b)=>(a.date||"").localeCompare(b.date||""));calSel=d;save();render();say("Moved to "+new Date(d+"T00:00").toLocaleDateString("en",{month:"short",day:"numeric"}))}}};
+ch.addEventListener("pointermove",mv);ch.addEventListener("pointerup",up);ch.addEventListener("pointercancel",up)})}
+(()=>{const c=document.createElement("style");c.textContent=".ch[data-ev]{cursor:grab}.cd.over{background:rgba(141,155,120,.4);outline:2px solid var(--acc)}";document.head.append(c);
+const _r9=render;render=function(){_r9();document.querySelectorAll(".ch[data-ev]").forEach(calDrag)}})();
+</script>
+<script>
+(()=>{
+const BGS=[["Forest","#19231A","l"],["Pine","linear-gradient(160deg,#19231A,#314532)","l"],["Night","#14161c","l"],["Plum","linear-gradient(160deg,#2a1a2e,#4a2a3f)","l"],["Ocean","linear-gradient(160deg,#10222e,#1f4a55)","l"],["Parchment","#EAE4CE","d"],["Sage","#8D9B78","d"],["Rose","linear-gradient(160deg,#f3dcd6,#e6c3b8)","d"]];
+const lum=x=>{const n=parseInt(x.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const pg0=()=>S.pages.find(p=>p.id===cur);
+const PT=()=>{const p=pg0();if(!p)return null;p.theme=p.theme||{};return p.theme};
+const setT=(k,v)=>{const t=PT();if(!t)return;t[k]=v;save();render()};
+const setB=(v,tx,ty)=>setT("bg",{t:ty||"c",v,tx});
+function bgApply(b){const r=document.documentElement,bd=document.body;
+if(!b||!b.v){r.style.removeProperty("--dtx");r.style.removeProperty("--hbg");bd.classList.remove("cbg");r.style.background=bd.classList.contains("home")?"#19231A":"";return}
+const ov=b.tx==="dark"?"rgba(255,255,255,.4)":"rgba(0,0,0,.35)";
+r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(b.v)+") center/cover no-repeat #19231A":b.v;
+r.style.setProperty("--dtx",b.tx==="dark"?"#2b2a28":"#EAE4CE");r.style.setProperty("--hbg","transparent");r.dataset.theme=b.tx==="dark"?"light":"dark";bd.classList.add("cbg")}
+applyTheme=function(){const g=S.theme||{},p=pg0(),t=Object.assign({},g,(p&&p.theme)||{}),r=document.documentElement;
+r.style.setProperty("--acc",t.acc||ACC[0]);r.style.setProperty("--font",FONTS[t.font]||FONTS.sans);
+if(t.mode&&t.mode!=="auto")r.dataset.theme=t.mode;else delete r.dataset.theme;
+bgApply(t.bg)};
+async function upBgP(e){const f=e.target.files[0];if(!f)return;say("Saving background…");let v=null;
+try{if(typeof A!=="undefined"&&A){try{v="/_blob/"+(await A.upload(f)).id}catch(x){}}
+if(!v){v=await shrink(f,1280,.6);if(JSON.stringify(S).length+v.length>900000)return say("Your dashboard is almost full. Use a color or remove a photo.")}
+const t=PT(),o=t.bg;setB(v,o&&o.tx||"light","img")}catch(x){say("Couldn’t use that picture")}}
+renderSet=function(){const e=$("#set");if(!e)return;e.textContent="";const p=pg0(),t=(p&&p.theme)||{},eff=Object.assign({},S.theme||{},t),b=eff.bg;
+const row=(...k)=>h("div",{class:"row"},...k);
+e.append(h("div",{class:"mu"},"Customizing "+(cur==="__home"?"the dashboard":"“"+((p&&p.title)||"this page")+"”")+" only"),
+h("div",{},"Accent"),row(ACC.map(c=>h("button",{class:"sw"+(eff.acc===c?" on":""),style:"background:"+c,onclick:()=>setT("acc",c)}))),
+h("div",{},"Font"),row([["sans","Times"],["serif","Georgia"],["mono","Mono"]].map(([k,l])=>btn(l,()=>setT("font",k)))),
+h("div",{},"Theme"),row(["auto","light","dark"].map(m=>btn(m,()=>setT("mode",m)))),
+h("div",{},"Background"),
+row(BGS.map(([n,v,tx])=>h("button",{class:"sw"+(b&&b.v===v?" on":""),title:n,style:"background:"+v,onclick:()=>setB(v,tx==="l"?"light":"dark")}))),
+row(h("input",{type:"color",value:"#19231a",onchange:ev=>{const v=ev.target.value;setB(v,lum(v)>.55?"dark":"light")}}),h("label",{class:"btn"},"🖼 Photo",h("input",{type:"file",accept:"image/*",hidden:true,onchange:upBgP}))),
+row(btn("Light text",()=>{const o=PT();if(o&&o.bg){o.bg.tx="light";save();render()}}),btn("Dark text",()=>{const o=PT();if(o&&o.bg){o.bg.tx="dark";save();render()}})),
+row(btn("Reset this page",()=>{if(p){delete p.theme;save();render()}}),btn("Use on all pages",()=>{S.theme=Object.assign({},S.theme||{},t);S.pages.forEach(x=>delete x.theme);save();render()})),
+row(btn("⬇ Save file",exportWs),h("label",{class:"btn"},"⬆ Open file",h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:importWs}))))};
+const _rA=render;render=function(){_rA();applyTheme()};
+applyTheme();render();
+})();
 </script>
 </body></html>
