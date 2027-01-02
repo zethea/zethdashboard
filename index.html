@@ -202,9 +202,9 @@ function openPage(n){let p=S.pages.find(x=>x.title===n&&x.id!=="__home");if(!p){
 function openArea(a){let p=S.pages.find(x=>x.id===a.pid)||S.pages.find(x=>x.title===a.name&&x.id!=="__home");if(!p){p=mkPage(a.name,"📄");S.pages.push(p)}a.pid=p.id;save();cur=p.id;render()}
 const tx=(o,k,c)=>h("input",{class:c,value:o[k]||"",oninput:e=>{o[k]=e.target.value;save()}});
 const rmv=(k,o)=>{S.dash[k]=S.dash[k].filter(y=>y!==o);save();render()};
-const cvUrl=v=>v?(String(v).startsWith("data:")?v:"/_blob/"+v):"";
+const MC={};const cvUrl=v=>{if(!v)return"";v=String(v);if(v.startsWith("data:"))return v;if(v.startsWith("fs:")){if(MC[v])return MC[v];loadMedia(v);return"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="}return"/_blob/"+v};
 const shrink=(f,w,q)=>new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const i=new Image();i.onerror=no;i.onload=()=>{const k=Math.min(1,w/i.width),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",q))};i.src=r.result};r.readAsDataURL(f)});
-async function setCover(o,f,w){if(!f)return;say("Saving cover…");try{if(typeof A!=="undefined"&&A){try{const r=await A.upload(f);o.cover=r.id;save();render();return}catch(e){}}o.cover=await shrink(f,w,.78);save();render()}catch(e){say("Couldn’t use that picture")}}
+async function setCover(o,f,w){if(!f)return;say("Saving cover…");try{if(typeof A!=="undefined"&&A){try{const r=await A.upload(f);o.cover=r.id;save();render();return}catch(e){}}o.cover=await putMedia(f,w,.78);save();render()}catch(e){say("Couldn’t use that picture")}}
 const covBtn=(o,w,cls,txt)=>h("label",{class:"hd cvb "+(cls||""),onclick:e=>e.stopPropagation()},txt||"🖼 cover",h("input",{type:"file",accept:"image/*",hidden:true,onchange:e=>setCover(o,e.target.files[0],w||360)}));
 let DR=null,calD=new Date(),calSel=new Date().toISOString().slice(0,10);calD.setDate(1);
 function drag(el,arr,i,grp,drop){drop=drop||el;el.draggable=document.body.classList.contains("edit");
@@ -407,19 +407,19 @@ let d=null;try{d=snap.exists?JSON.parse(snap.data().json):null}catch(e){}
 if(d&&d.pages&&d.pages.length){const a=document.activeElement;if(!first&&(dirty||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||JSON.stringify(d)===JSON.stringify(S)))return;S=d;ensureHome();if(!S.pages.find(p=>p.id===cur))cur="__home";applyTheme();render()}
 else if(first){const e=await push();if(e)say("Couldn’t save to your account")}
 loaded=true}finally{busy=false}}
-async function enter(user){me=user.uid;loaded=false;await pull(true);loaded=true;document.body.classList.remove("locked");$("#lock").hidden=true;say("")}
+async function enter(user){me=user.uid;window.ZME=me;loaded=false;await pull(true);loaded=true;document.body.classList.remove("locked");$("#lock").hidden=true;say("")}
 window.save=function(){dirty=true;say("Saving…");clearTimeout(tt);tt=setTimeout(async()=>{try{localStorage.setItem("lifehub",JSON.stringify(S))}catch(e){}
 if(fs&&me&&loaded){const e=await push();if(e)say("Couldn’t save, check your connection");else{dirty=false;say("Saved")}}else{dirty=false;say("Saved on this device")}},600)};
 lf.addEventListener("submit",async e=>{e.preventDefault();if(!auth)return msg("Setup needed: add config.js");msg("…");
 try{const c=await auth.signInWithEmailAndPassword(lu.value.trim(),lp.value);msg("");await enter(c.user)}catch(x){const c=x&&x.code||"",M={"auth/invalid-credential":"Wrong email or password","auth/wrong-password":"Wrong email or password","auth/user-not-found":"No user with that email","auth/invalid-email":"That email isn’t valid","auth/operation-not-allowed":"Turn on Email/Password in Firebase","auth/invalid-api-key":"Firebase key problem","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"Firebase key problem","auth/network-request-failed":"Network problem, try again","auth/too-many-requests":"Too many tries, wait and retry"};msg(/referer/.test(c)?"Key blocks this site address":M[c]||("Error: "+(c||x)));if(/password|credential/.test(c))lp.value=""}});
-$("#lo").onclick=async()=>{try{await auth.signOut()}catch(e){}me=null;loaded=false;try{localStorage.removeItem("lifehub")}catch(e){}lockUp();lu.value="";lp.value="";msg("")};
+$("#lo").onclick=async()=>{try{await auth.signOut()}catch(e){}me=null;window.ZME=null;loaded=false;try{localStorage.removeItem("lifehub")}catch(e){}lockUp();lu.value="";lp.value="";msg("")};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fs&&me)pull(false)});
 setInterval(()=>{if(!document.hidden&&fs&&me)pull(false)},30000);
 try{sessionStorage.removeItem("lhu")}catch(e){}
 lockUp();
 if(!C.projectId)msg("Setup needed: add config.js");
 else if(!window.firebase)msg("Couldn’t load the sign-in service");
-else{firebase.initializeApp(C);auth=firebase.auth();fs=firebase.firestore();
+else{firebase.initializeApp(C);auth=firebase.auth();fs=firebase.firestore();window.ZFS=fs;
 const u=await new Promise(r=>{const un=auth.onAuthStateChanged(x=>{un();r(x)})});if(u)await enter(u)}
 })();
 </script>
@@ -535,7 +535,7 @@ function syncHtml(){const r=document.documentElement;if(S.theme&&S.theme.bg&&S.t
 function applyBg(){const b=(S.theme||{}).bg,r=document.documentElement;
 if(!b||!b.v){r.style.removeProperty("--dtx");r.style.removeProperty("--hbg");document.body.classList.remove("cbg");syncHtml();return}
 const ov=b.tx==="dark"?"rgba(255,255,255,.4)":"rgba(0,0,0,.35)";
-r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(b.v)+") center/cover no-repeat #19231A":b.v;
+r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(cvUrl(b.v))+") center/cover no-repeat #19231A":b.v;
 r.style.setProperty("--dtx",b.tx==="dark"?"#2b2a28":"#EAE4CE");r.style.setProperty("--hbg","transparent");
 r.dataset.theme=b.tx==="dark"?"light":"dark";document.body.classList.add("cbg")}
 const setBg=(v,tx,ty)=>{T().bg={t:ty||"c",v,tx};save();applyBg();render()};
@@ -746,7 +746,7 @@ m.append(h("div",{class:"endzone",onclick:()=>{const l=p.blocks[p.blocks.length-
 if(fq){const el=m.querySelector('.blk[data-b="'+fq.id+'"] .bt');if(el){el.focus();const q=fq.pos==null?el.value.length:fq.pos;el.setSelectionRange(q,q)}fq=null}};
 /* media fallback */
 window.upload=async function(f,b){if(!f)return;say("Saving…");try{if(typeof A!=="undefined"&&A){try{const r=await A.upload(f);b.aid=r.id;save();render();return}catch(e){}}
-if(/^image\//.test(f.type)){if(JSON.stringify(S).length>800000)return say("Your dashboard is almost full. Remove a photo first.");b.aid=await shrink(f,900,.6);save();render();return}
+if(/^image\//.test(f.type)){if(!window.ZFS&&JSON.stringify(S).length>800000)return say("Your dashboard is almost full. Remove a photo first.");b.aid=await putMedia(f,900,.6);save();render();return}
 say("Videos can’t be saved on this version. Paste a YouTube link instead.")}catch(e){say("Couldn’t save that file")}};
 document.addEventListener("paste",e=>{const cd=e.clipboardData;if(!cd||cur==="__home"||document.body.classList.contains("locked"))return;const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;e.preventDefault();const p=pgOf(),bk=e.target.closest&&e.target.closest(".blk"),b=bk&&p.blocks.find(x=>x.id===bk.dataset.b),nb={id:uid(),type:"image",lv:0},i=b?p.blocks.indexOf(b)+1:p.blocks.length;p.blocks.splice(i,0,nb);window.upload(f,nb)});
 /* shortcuts */
@@ -954,7 +954,7 @@ const setB=(v,tx,ty)=>setT("bg",{t:ty||"c",v,tx});
 function bgApply(b){const r=document.documentElement,bd=document.body;
 if(!b||!b.v){r.style.removeProperty("--dtx");r.style.removeProperty("--hbg");bd.classList.remove("cbg");r.style.background=bd.classList.contains("home")?"#19231A":"";return}
 const ov=b.tx==="dark"?"rgba(255,255,255,.4)":"rgba(0,0,0,.35)";
-r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(b.v)+") center/cover no-repeat #19231A":b.v;
+r.style.background=b.t==="img"?"linear-gradient("+ov+","+ov+"), url("+JSON.stringify(cvUrl(b.v))+") center/cover no-repeat #19231A":b.v;
 r.style.setProperty("--dtx",b.tx==="dark"?"#2b2a28":"#EAE4CE");r.style.setProperty("--hbg","transparent");r.dataset.theme=b.tx==="dark"?"light":"dark";bd.classList.add("cbg")}
 applyTheme=function(){const g=S.theme||{},p=pg0(),t=Object.assign({},g,(p&&p.theme)||{}),r=document.documentElement;
 r.style.setProperty("--acc",t.acc||ACC[0]);r.style.setProperty("--font",FONTS[t.font]||FONTS.sans);
@@ -962,7 +962,7 @@ if(t.mode&&t.mode!=="auto")r.dataset.theme=t.mode;else delete r.dataset.theme;
 bgApply(t.bg)};
 async function upBgP(e){const f=e.target.files[0];if(!f)return;say("Saving background…");let v=null;
 try{if(typeof A!=="undefined"&&A){try{v="/_blob/"+(await A.upload(f)).id}catch(x){}}
-if(!v){v=await shrink(f,1280,.6);if(JSON.stringify(S).length+v.length>900000)return say("Your dashboard is almost full. Use a color or remove a photo.")}
+if(!v){v=await putMedia(f,1280,.6);if(v.length>2000&&JSON.stringify(S).length+v.length>900000)return say("Your dashboard is almost full. Use a color or remove a photo.")}
 const t=PT(),o=t.bg;setB(v,o&&o.tx||"light","img")}catch(x){say("Couldn’t use that picture")}}
 renderSet=function(){const e=$("#set");if(!e)return;e.textContent="";const p=pg0(),t=(p&&p.theme)||{},eff=Object.assign({},S.theme||{},t),b=eff.bg;
 const row=(...k)=>h("div",{class:"row"},...k);
@@ -1063,5 +1063,20 @@ if(JSON.stringify(S).length>900000){S.pages.pop();return say("Your dashboard is 
 cur=np.id;document.body.classList.remove("open");save();render();say("Page imported")}).catch(()=>say("Couldn’t read that file"))}}));
 $("#lo").before(ib);
 })();
+</script>
+<script>
+const LM={};let lmT=null;
+function loadMedia(v){if(LM[v]||!window.ZFS)return;LM[v]=1;window.ZFS.collection("media").doc(v.slice(3)).get().then(s=>{if(s.exists){MC[v]=s.data().d;laterRender()}}).catch(()=>{delete LM[v]})}
+function laterRender(){clearTimeout(lmT);lmT=setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)){laterRender();return}render()},250)}
+async function putMedia(f,w,q){const d=await shrink(f,w,q);if(!window.ZFS||!window.ZME)return d;if(d.length>950000)throw new Error("big");
+const id="m"+uid()+uid();try{await window.ZFS.collection("media").doc(id).set({o:window.ZME,d,t:Date.now()})}catch(e){say("Couldn’t use your photo space yet. Update the Firebase rules, then try again.");return d}
+MC["fs:"+id]=d;return "fs:"+id}
+async function freeUp(){if(!window.ZFS||!window.ZME)return say("Sign in to your account first");let n=0;
+const mv=async(o,k)=>{const v=o&&o[k];if(typeof v==="string"&&v.startsWith("data:image")&&v.length>20000){const id="m"+uid()+uid();await window.ZFS.collection("media").doc(id).set({o:window.ZME,d:v,t:Date.now()});MC["fs:"+id]=v;o[k]="fs:"+id;n++}};
+try{const d=S.dash||{};await mv(d,"cover");for(const a of d.areas||[])await mv(a,"cover");
+for(const p of S.pages){await mv(p,"cover");if(p.theme&&p.theme.bg)await mv(p.theme.bg,"v");for(const b of p.blocks||[])await mv(b,"aid")}
+if(S.theme&&S.theme.bg)await mv(S.theme.bg,"v");
+if(n){save();render()}say(n?"Moved "+n+" photo"+(n>1?"s":"")+" out of your dashboard":"Nothing to move")}catch(e){say("Couldn’t move photos. Update your Firebase rules first.")}}
+(()=>{const b=h("button",{class:"btn",onclick:freeUp},"🗜 Free up space");$("#lo").before(b)})();
 </script>
 </body></html>
